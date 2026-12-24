@@ -1,3 +1,4 @@
+import { swap } from '../assets/moves.js';
 import { $, el, start, store } from '../assets/base.js';
 import { ahead, chain, checkTicket, cleanTicket, compare, newLog, replay, seal, ticketFor, waiting } from './queue.js';
 import { pack, unpack } from '../assets/pack.js';
@@ -181,7 +182,7 @@ function verdict(list) {
 
 function personRow(list, p) {
   const me = tickets[list.q.id]?.n === p.n && checkTicket(tickets[list.q.id], list.hashes) === 'same', live = p.status === 'waiting', id = list.q.id;
-  return el('li', { className: `person ${live ? '' : 'gone'} ${me ? 'me' : ''}` }, el('b', { textContent: p.n }),
+  return el('li', { className: `person ${live ? '' : 'gone'} ${me ? 'me' : ''}`, 'data-id': p.n }, el('b', { textContent: p.n }),
     el('div', {}, el('p', {}, el('b', { textContent: p.name, dir: 'auto' })), el('p', { className: 'muted small' }, el('span', { className: 'seal', textContent: seal(list.hashes[p.event]) }), ` · ${time(p.time)}`, !live && ` · ${t.status[p.status]}`, live && p.misses > 0 && el('span', { className: 'bad', textContent: ` · ${t.misses} ${p.misses}/${list.q.maxMisses}` }))),
     list.mine && el('div', { className: 'row' }, live ? [button(t.ticket, () => void showTicket(list, p.n)), button(t.left, () => void add(id, 'x', Date.now(), p.n))] : button(t.back, () => void add(id, 'b', Date.now(), p.n))));
 }
@@ -216,7 +217,7 @@ function go(next) { view = next; message = null; call = null; render(); scrollTo
 function render() {
   const list = view.shown ?? lists[view.id], ticket = tickets[view.id];
   const content = view.page === 'list' && list ? listPage(list) : view.page === 'ticket' && ticket ? ticketPage(ticket) : home();
-  $('#app').replaceChildren(...content.flat().filter(Boolean));
+  swap($('#app'), content.flat().filter(Boolean), [view.page, view.id, call ? 'call' : ''].join());
 }
 
 addEventListener('hashchange', async () => { await openLink(); render(); });

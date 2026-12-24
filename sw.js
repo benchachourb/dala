@@ -1,3 +1,3 @@
-const APP = { name: 'dala', version: 4 };
+const APP = { name: 'dala', version: 5 };
 const FILES = ['src/app.js', 'src/queue.js', 'src/qrcode.js', 'src/style.css', 'manifest.webmanifest'];
 importScripts('assets/offline.js');
